@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AI energy, carbon, and water vs. human industries</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E57D0'/%3E%3Cpath d='M17.5 6L9.5 17.5h6L14.5 26l8-11.5h-6L17.5 6z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('ai_impact_theme_mode') || 'auto';
+        var dark = mode === 'dark' || (mode !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          document.documentElement.classList.remove('dark');
+        }
+        document.documentElement.setAttribute('data-theme-mode', mode);
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand-link" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="material-symbols-outlined">bolt</span>
+        </span>
+        <span>AI footprint</span>
+      </a>
+      <nav class="top-nav" aria-label="Sections">
+        <a class="nav-link active" href="#energy">Energy</a>
+        <a class="nav-link" href="#water">Water</a>
+        <a class="nav-link" href="#everyday">Everyday</a>
+        <a class="nav-link" href="#local">Local grid</a>
+        <a class="nav-link" href="#sources">Sources</a>
+      </nav>
+      <div class="site-header-actions">
+        <button id="theme-toggle-btn" class="icon-btn" type="button" data-theme-mode="auto" title="Theme: Auto (system)" aria-label="Theme: Auto (system)">
+          <span id="theme-toggle-icon" class="material-symbols-outlined">brightness_auto</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="page-main">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-header">
+        <h1 id="page-title">AI energy, carbon, and water vs. human industries</h1>
+        <p class="hero-lead">
+          Globally, all data centres combined use <strong>1.5% of electricity</strong>, <strong>0.34% of final energy</strong>, <strong>0.48% of energy CO₂</strong>, and <strong>0.015% of freshwater withdrawals</strong>, while AI compute is a smaller slice still (~0.2% of electricity in 2024). Locally, capacity clusters tightly in a handful of regions and expands at ~15% a year, outpacing grid and water buildout.
+        </p>
+      </div>
+
+      <div class="kpi-grid" role="region" aria-label="Headline figures">
+        <div class="kpi-card kpi-card-lead">
+          <span class="kpi-label">Global final energy</span>
+          <span class="kpi-value accent-ai">0.34%</span>
+          <span class="kpi-sub">All data centres (415 TWh)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Transport vs. data centres</span>
+          <span class="kpi-value accent-transport">82×</span>
+          <span class="kpi-sub">33,889 TWh vs 415 TWh</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Global freshwater share</span>
+          <span class="kpi-value accent-water">0.015%</span>
+          <span class="kpi-sub">560 bn L total consumption</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Virginia grid share</span>
+          <span class="kpi-value accent-stress">25%</span>
+          <span class="kpi-sub">Ireland at 23% in 2025</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Global Energy & CO2 -->
+    <section id="energy" class="section-card" aria-labelledby="energy-heading">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 id="energy-heading">Transport and heavy industry dwarf data centres</h2>
+          <p class="section-lead">
+            Electricity is only 20% of global final energy (91 EJ of 445 EJ). Transport runs 94% on liquid fuels, so total energy and CO₂ show the real scale gap.
+          </p>
+        </div>
+        <div class="segmented-control" role="group" aria-label="Energy metric">
+          <button type="button" class="seg-btn active" data-energy-metric="energy" aria-pressed="true">Final energy</button>
+          <button type="button" class="seg-btn" data-energy-metric="co2" aria-pressed="false">CO₂ emissions</button>
+          <button type="button" class="seg-btn" data-energy-metric="elec" aria-pressed="false">Electricity share</button>
+        </div>
+      </div>
+
+      <div class="chart-legend" aria-label="Category colours">
+        <span class="legend-item"><span class="legend-swatch transport"></span>Transport</span>
+        <span class="legend-item"><span class="legend-swatch industry"></span>Buildings &amp; heavy industry</span>
+        <span class="legend-item"><span class="legend-swatch ai"></span>Data centres, Bitcoin &amp; AI</span>
+      </div>
+
+      <div id="energy-chart" class="bar-chart" role="region" aria-label="Global energy comparison chart (linear scale)"></div>
+      <div id="energy-zoom" class="linear-zoom-card" role="region" aria-label="Linear zoom of data centres, Bitcoin, and AI energy"></div>
+
+      <div class="ratio-grid" aria-label="Transport multiples vs all data centres">
+        <div class="ratio-tile">
+          <span class="ratio-num">82×</span>
+          <span class="ratio-label">All transport</span>
+          <span class="ratio-sub">46× CO₂ vs all data centres</span>
+        </div>
+        <div class="ratio-tile">
+          <span class="ratio-num">31×</span>
+          <span class="ratio-label">Passenger cars</span>
+          <span class="ratio-sub">13,056 TWh final energy</span>
+        </div>
+        <div class="ratio-tile">
+          <span class="ratio-num">8.7×</span>
+          <span class="ratio-label">Aviation</span>
+          <span class="ratio-sub">5.2× CO₂ vs all data centres</span>
+        </div>
+        <div class="ratio-tile">
+          <span class="ratio-num">7.4×</span>
+          <span class="ratio-label">Shipping</span>
+          <span class="ratio-sub">3,056 TWh final energy</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Global Freshwater -->
+    <section id="water" class="section-card" aria-labelledby="water-heading">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 id="water-heading">Agriculture uses 4,885× more water than data centres</h2>
+          <p class="section-lead">
+            Global data centres consumed 560 billion litres (0.56 bn m³) in 2023, projected to reach 1,200 billion litres by 2030. US golf courses alone draw nearly twice that 2030 total.
+          </p>
+        </div>
+        <div class="segmented-control" role="group" aria-label="Water chart scale">
+          <button type="button" class="seg-btn active" data-water-view="global" aria-pressed="true">Global scale</button>
+          <button type="button" class="seg-btn" data-water-view="zoom" aria-pressed="false">Golf vs. data centres</button>
+        </div>
+      </div>
+
+      <div class="chart-legend" aria-label="Water category colours">
+        <span class="legend-item"><span class="legend-swatch agri"></span>Agriculture &amp; turf irrigation</span>
+        <span class="legend-item"><span class="legend-swatch water"></span>Industry, municipal &amp; fashion</span>
+        <span class="legend-item"><span class="legend-swatch ai"></span>Data centres &amp; AI</span>
+      </div>
+
+      <div id="water-chart" class="bar-chart" role="region" aria-label="Global freshwater comparison chart (linear scale)"></div>
+      <div id="water-zoom" class="linear-zoom-card" role="region" aria-label="Linear zoom of golf and data centre water"></div>
+
+      <div class="stacked-card" aria-label="Data centre water breakdown">
+        <div class="stacked-header">
+          <span class="stacked-title">Where global data centre water actually goes (2023)</span>
+          <span class="stacked-total">560 billion litres total (IEA 2025)</span>
+        </div>
+        <div class="stacked-bar" role="img" aria-label="66% indirect power generation, 25% direct on-site cooling, 9% chip manufacturing">
+          <div class="stacked-seg seg-indirect" style="width: 66%">66% Power plants</div>
+          <div class="stacked-seg seg-direct" style="width: 25%">25% Cooling</div>
+          <div class="stacked-seg seg-fab" style="width: 9%">9%</div>
+        </div>
+        <div class="stacked-breakdown">
+          <div class="stacked-stat">
+            <span class="stacked-stat-val">~370 bn L</span>
+            <span class="stacked-stat-label">Indirect electricity generation</span>
+            <span class="stacked-stat-sub">Solar &amp; wind cut this by &gt;99%</span>
+          </div>
+          <div class="stacked-stat">
+            <span class="stacked-stat-val">~140 bn L</span>
+            <span class="stacked-stat-label">Direct on-site cooling</span>
+            <span class="stacked-stat-sub">0.0036% of global withdrawals</span>
+          </div>
+          <div class="stacked-stat">
+            <span class="stacked-stat-val">~50 bn L</span>
+            <span class="stacked-stat-label">Semiconductor fabrication</span>
+            <span class="stacked-stat-sub">Ultrapure chip manufacturing</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-strip two-col">
+        <div>
+          <h3 class="insight-item-title">Withdrawals vs. consumption</h3>
+          <p>Withdrawals count all water diverted from rivers or aquifers; thermoelectric power plants return over 90% downstream. Consumption measures permanent evaporation or embedded water.</p>
+        </div>
+        <div>
+          <h3 class="insight-item-title">Clean power &amp; closed-loop cooling</h3>
+          <p>Because two-thirds of data centre water evaporates at fossil and nuclear steam turbines, decarbonising grids and adopting closed-loop liquid cooling reduce water intensity sharply.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Everyday Human-Scale Equivalents -->
+    <section id="everyday" class="section-card" aria-labelledby="everyday-heading">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 id="everyday-heading">One median text prompt equals 9 seconds of TV</h2>
+          <p class="section-lead">
+            Full-stack production measurements (Google arXiv:2508.15734, Aug 2025) put a median Gemini text prompt at 0.24 Wh, 0.26 mL direct water (5 drops), and 0.03 g CO₂e.
+          </p>
+        </div>
+        <div class="segmented-control" role="group" aria-label="Calculator timeframe">
+          <button type="button" class="seg-btn active" data-calc-period="year" aria-pressed="true">Per year</button>
+          <button type="button" class="seg-btn" data-calc-period="day" aria-pressed="false">Per day</button>
+        </div>
+      </div>
+
+      <div class="calc-surface" aria-label="Personal AI usage equivalents">
+        <div class="calc-top">
+          <div class="calc-title-wrap">
+            <span class="calc-title">Personal usage estimator</span>
+            <span class="calc-subtitle" id="calc-basis-note">0.24 Wh, 0.26 mL direct water, 0.03 g CO₂e per prompt (Google Aug 2025)</span>
+          </div>
+          <div class="preset-row" role="group" aria-label="Usage presets">
+            <button type="button" class="preset-btn" data-preset="light">Light (10/day)</button>
+            <button type="button" class="preset-btn active" data-preset="daily">Daily (30/day)</button>
+            <button type="button" class="preset-btn" data-preset="heavy">Heavy (100/day)</button>
+            <button type="button" class="preset-btn" data-preset="agentic">Agentic (24/day)</button>
+            <button type="button" class="preset-btn" data-preset="power">Power / Agentic</button>
+          </div>
+        </div>
+
+        <div class="slider-row" id="slider-container">
+          <label class="slider-label" for="prompt-slider">Text prompts per day</label>
+          <input id="prompt-slider" class="range-slider" type="range" min="1" max="300" step="1" value="30">
+          <span class="slider-value" id="prompt-slider-readout">30 / day</span>
+        </div>
+
+        <div class="calc-outputs" aria-live="polite">
+          <div class="calc-out-card">
+            <span class="calc-out-label" id="out-energy-label">Annual electricity</span>
+            <span class="calc-out-val" id="out-energy">2.63 kWh</span>
+            <span class="calc-out-sub" id="out-energy-sub">10,950 prompts</span>
+          </div>
+          <div class="calc-out-card">
+            <span class="calc-out-label">Petrol car equivalent</span>
+            <span class="calc-out-val" id="out-petrol">2.1 miles</span>
+            <span class="calc-out-sub" id="out-ev">8.8 miles in an EV</span>
+          </div>
+          <div class="calc-out-card">
+            <span class="calc-out-label">Hot shower equivalent</span>
+            <span class="calc-out-val" id="out-shower">7.5 min</span>
+            <span class="calc-out-sub" id="out-kettle">24 boiled 1 L kettles</span>
+          </div>
+          <div class="calc-out-card">
+            <span class="calc-out-label">Direct cooling water</span>
+            <span class="calc-out-val" id="out-water">2.85 L</span>
+            <span class="calc-out-sub" id="out-water-sub">~8.5 L incl. power grid</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="subchart-header">
+        <span class="subchart-title" id="everyday-chart-title">Everyday activities compared (linear scale)</span>
+        <div class="segmented-control" role="group" aria-label="Everyday activity metric">
+          <button type="button" class="seg-btn active" data-everyday-metric="energy" aria-pressed="true">Energy (Wh)</button>
+          <button type="button" class="seg-btn" data-everyday-metric="water" aria-pressed="false">Water (Litres)</button>
+        </div>
+      </div>
+
+      <div id="everyday-chart" class="bar-chart" role="region" aria-label="Everyday equivalents chart (linear scale)"></div>
+      <div id="everyday-zoom" class="linear-zoom-card" role="region" aria-label="Linear zoom of household and agentic equivalents"></div>
+
+      <div class="insight-strip">
+        <h3 class="insight-item-title">Heavy agentic coding &amp; AI video caveat</h3>
+        <p>
+          Standard text prompts are tiny, but heavier workloads scale steeply: multi-step reasoning or agentic coding runs consume <strong>10–100 Wh per task</strong>, and a 5-second AI video clip draws <strong>~1,000 Wh</strong> (MIT Tech Review / IEA 2025). A heavy multi-agent coding day (~5 kWh) equals roughly 4 petrol car miles, 14 minutes in a hot shower, or ~45 boiled kettles.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 4: Local Grid Stress & 2020-2035 Growth -->
+    <section id="local" class="section-card" aria-labelledby="local-heading">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 id="local-heading">Tiny globally, intense locally</h2>
+          <p class="section-lead">
+            Half of US data centre capacity sits in five regional hubs. Rapid local load growth strains grids, water tables, and wholesale power prices far faster than utilities can build.
+          </p>
+        </div>
+      </div>
+
+      <div class="local-grid">
+        <div class="sub-panel">
+          <div class="sub-panel-head">
+            <div>
+              <h3 id="local-chart-heading">Local electricity share (%)</h3>
+              <p class="sub-panel-cap" id="local-chart-cap">Data centre share of regional or national power</p>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Local grid view">
+              <button type="button" class="seg-btn active" data-local-view="hubs" aria-pressed="true">Global hubs</button>
+              <button type="button" class="seg-btn" data-local-view="ireland" aria-pressed="false">Ireland surge</button>
+            </div>
+          </div>
+          <div id="local-chart" class="local-bar-chart" role="region" aria-label="Local electricity share chart"></div>
+        </div>
+
+        <div class="sub-panel">
+          <div class="sub-panel-head">
+            <div>
+              <h3>Global data centre trajectory (2020–2035)</h3>
+              <p class="sub-panel-cap">IEA Energy and AI (Apr 2025), TWh per year</p>
+            </div>
+          </div>
+          <div class="svg-chart-wrap" id="trajectory-chart" role="region" aria-label="IEA 2020 to 2035 data centre electricity projection"></div>
+          <div class="insight-strip" style="background-color: var(--md-sys-color-surface-container-lowest);">
+            <p><strong>Global vs. US growth:</strong> Data centres drive <strong>&lt;10%</strong> of global electricity growth to 2030, but <strong>nearly 50%</strong> of US electricity demand growth.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="reasons-grid" aria-label="Four structural causes of local backlash">
+        <div class="reason-card">
+          <div class="reason-head">
+            <span class="reason-title">Spatial concentration</span>
+            <span class="reason-metric">6 US states &gt;10%</span>
+          </div>
+          <p>Virginia reaches 25% of state electricity and Ireland hit 23% in 2025, surpassing all urban homes (18%) and triggering a Dublin grid moratorium until 2028.</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-head">
+            <span class="reason-title">Build-speed mismatch</span>
+            <span class="reason-metric">2 yrs vs 5–10 yrs</span>
+          </div>
+          <p>A 100 MW campus draws as much power as 100,000 homes and builds in 18–24 months, whereas transmission lines, turbines, and nuclear plants take 5–10+ years.</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-head">
+            <span class="reason-title">Local watershed friction</span>
+            <span class="reason-metric">~20% in arid basins</span>
+          </div>
+          <p>A large evaporative-cooled campus can draw up to 5M gallons/day. Northern Virginia data centres used ~2B gallons in 2023 (+63% since 2019).</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-head">
+            <span class="reason-title">Growth &amp; opposition</span>
+            <span class="reason-metric">$64B delayed</span>
+          </div>
+          <p>At ~15%/yr growth, data centres are the fastest-rising electricity load. Local pushback delayed or blocked $64B in US projects between May 2024 and March 2025.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Primary Sources & Methodology -->
+    <section id="sources" class="section-card" aria-labelledby="sources-heading">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 id="sources-heading">Primary sources &amp; methodology</h2>
+          <p class="section-lead">
+            Every figure on this page comes from published public research by international energy, water, and statistical agencies.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-scroll-wrap">
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Institution</th>
+                <th>Publication</th>
+                <th>Year</th>
+                <th>Verified figures cited</th>
+              </tr>
+            </thead>
+            <tbody id="sources-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <details class="method-details">
+        <summary class="method-summary">
+          <span>Unit conversions &amp; estimation notes</span>
+          <span class="material-symbols-outlined method-chevron" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="method-body">
+          <div class="method-note">
+            <h4>Energy unit conversion</h4>
+            <p>IEA WEO 2024 reports global final energy in exajoules (EJ). All figures are converted at 1 EJ = 277.78 TWh (445 EJ = 123,611 TWh; Transport 122 EJ = 33,889 TWh).</p>
+          </div>
+          <div class="method-note">
+            <h4>AI compute share proxy</h4>
+            <p>Per IEA Energy and AI (2025), accelerated servers accounted for ~15% of global data centre electricity in 2024 (~62 TWh, ~0.2% of global electricity), rising toward ~0.5% in 2025.</p>
+          </div>
+          <div class="method-note">
+            <h4>Water volume conversion</h4>
+            <p>1 billion cubic metres (bn m³) equals 1,000 billion litres (1 trillion litres). Global data centre total consumption of 560 bn L equals 0.56 bn m³ (0.015% of 3,853 bn m³ withdrawals).</p>
+          </div>
+          <div class="method-note">
+            <h4>Prompt energy convergence</h4>
+            <p>Google measured 0.24 Wh per median Gemini text prompt (Aug 2025, full-stack incl. idle capacity and PUE), aligning with Epoch AI (~0.3 Wh), OpenAI (~0.34 Wh), and IEA benchmarks (0.1–0.6 Wh).</p>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>Public primary-source synthesis (IEA, FAO, LBNL, CSO Ireland, Google Research, CCAF)</span>
+    <span>Data current through 2025</span>
+  </footer>
+
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
